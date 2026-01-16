@@ -330,14 +330,34 @@ class CameraService {
             settings.flashMode = .off
         }
 
-        /* Portrait Matte 対応
-         if self.output.isDepthDataDeliverySupported {
-             settings.isPortraitEffectsMatteDeliveryEnabled = true
-             settings.isDepthDataDeliveryEnabled = true
-             settings.embedsDepthDataInPhoto = true
-             settings.embedsPortraitEffectsMatteInPhoto = true
-         }
-        */
+        // Portrait Effects Matte 対応設定
+        if self.output.isDepthDataDeliverySupported {
+            print("📸 Enabling Portrait Effects Matte for capture...")
+            
+            // Portrait Effects Matte の配信を有効化
+            if self.output.isPortraitEffectsMatteDeliverySupported {
+                settings.isPortraitEffectsMatteDeliveryEnabled = true
+                settings.embedsPortraitEffectsMatteInPhoto = true
+                print("   ✅ Portrait Effects Matte: Enabled")
+            }
+            
+            // Depth Data の配信を有効化
+            settings.isDepthDataDeliveryEnabled = true
+            settings.embedsDepthDataInPhoto = true
+            print("   ✅ Depth Data: Enabled")
+            
+            // 利用可能な Semantic Segmentation Matte タイプを有効化
+            let availableTypes = self.output.availableSemanticSegmentationMatteTypes
+            if !availableTypes.isEmpty {
+                settings.enabledSemanticSegmentationMatteTypes = availableTypes
+                print("   ✅ Semantic Segmentation Types: \(availableTypes.count) types")
+                for type in availableTypes {
+                    print("      - \(type)")
+                }
+            }
+        } else {
+            print("📸 Portrait Effects Matte: Not supported on this device")
+        }
 
         output.capturePhoto(with: settings, delegate: delegate!)
     }

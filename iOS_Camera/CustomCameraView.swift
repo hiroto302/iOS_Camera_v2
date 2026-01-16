@@ -81,12 +81,14 @@ struct CustomCameraView: View {
                     if let data = photo.fileDataRepresentation() {
                         capturedImage = UIImage(data: data)
 
-                        /* PortraitEffectMatte 対応
-                        if (photo.portraitEffectsMatte != nil) {
-                            let resolvedSettings = photo.resolvedSettings
-                            // portraitEffectsMatte を利用した処理
+                        // Portrait Effects Matte 対応
+                        if let portraitMatte = photo.portraitEffectsMatte {
+                            print("🎨 Portrait Effects Matte detected in CustomCameraView")
+                            // Phase 3 で Matte データをプレビュー表示する際に利用
+                            // 現時点では、Matte が取得できたことを確認
+                        } else {
+                            print("ℹ️  No Portrait Effects Matte in this photo")
                         }
-                         */
 
                         // 撮影成功後 OutputPhotoView へ遷移
                         isOutputPhotoViewPresented.toggle()

@@ -41,7 +41,7 @@ struct CameraView: UIViewControllerRepresentable {
     /// 写真撮影完了時のコールバック
     ///
     /// 撮影結果を `Result` 型で受け取ります。
-    /// - 成功時: `AVCapturePhoto` オブジェクト
+    /// - 成功時: `AVCapturePhoto` オブジェクト（Portrait Effects Matte を含む可能性あり）
     /// - 失敗時: `Error` オブジェクト
     let didFinishProcessingPhoto: (Result<AVCapturePhoto, Error>) -> ()
 
@@ -153,6 +153,7 @@ struct CameraView: UIViewControllerRepresentable {
         ///
         /// - エラーがある場合: `.failure(error)` を返す
         /// - 成功した場合: `.success(photo)` を返す
+        /// - Portrait Effects Matte が含まれる場合: データをログ出力
         ///
         /// - Note: このメソッドは Background Queue で呼ばれる可能性があるため、
         ///   UI 更新を行う場合は Main Queue にディスパッチしてください。
@@ -162,8 +163,82 @@ struct CameraView: UIViewControllerRepresentable {
                 parent.didFinishProcessingPhoto(.failure(error))
                 return
             }
+            
+            // Portrait Effects Matte データのチェック
+            print("\n📸 Photo Capture Complete:")
+            print("   - Photo Dimensions: \(photo.resolvedSettings.photoDimensions.width) x \(photo.resolvedSettings.photoDimensions.height)")
+            
+            // Portrait Effects Matte の取得と情報出力
+            if let portraitMatte = photo.portraitEffectsMatte {
+                print("   ✅ Portrait Effects Matte: Available")
+                
+                let matteImage = portraitMatte.mattingImage
+                let width = CVPixelBufferGetWidth(matteImage)
+                let height = CVPixelBufferGetHeight(matteImage)
+                let pixelFormat = CVPixelBufferGetPixelFormatType(matteImage)
+                
+                print("      - Matte Dimensions: \(width) x \(height)")
+                print("      - Pixel Format: \(pixelFormat)")
+                print("      - Format Type: \(getPixelFormatName(pixelFormat))")
+            } else {
+                print("   ❌ Portrait Effects Matte: Not Available")
+            }
+            
+            // Depth Data のチェック
+            if photo.depthData != nil {
+                print("   ✅ Depth Data: Available")
+            } else {
+                print("   ℹ️  Depth Data: Not Available")
+            }
+            
+            // Semantic Segmentation Matte のチェック
+            if #available(iOS 13.0, *) {
+                var availableMatteTypes: [AVSemanticSegmentationMatte.MatteType] = []
+                
+                // 各セマンティックセグメンテーションマットタイプを試行
+                let allMatteTypes: [AVSemanticSegmentationMatte.MatteType] = [.skin, .hair, .teeth]
+                
+                for matteType in allMatteTypes {
+                    if let _ = try? photo.semanticSegmentationMatte(for: matteType) {
+                        availableMatteTypes.append(matteType)
+                    }
+                }
+                
+                if !availableMatteTypes.isEmpty {
+                    print("   ✅ Semantic Segmentation Mattes: \(availableMatteTypes.count) types")
+                    for type in availableMatteTypes {
+                        print("      - \(type.rawValue)")
+                    }
+                } else {
+                    print("   ℹ️  Semantic Segmentation Mattes: Not Available")
+                }
+            }
+            
+            print("")
+            
             // 処理が成功した場合、AVCapturePhotoをコールバック
             parent.didFinishProcessingPhoto(.success(photo))
+        }
+        
+        /// ピクセルフォーマットタイプを人間が読める形式に変換
+        ///
+        /// - Parameter format: `OSType` 形式のピクセルフォーマット
+        /// - Returns: フォーマット名の文字列
+        private func getPixelFormatName(_ format: OSType) -> String {
+            switch format {
+            case kCVPixelFormatType_OneComponent8:
+                return "OneComponent8 (Grayscale)"
+            case kCVPixelFormatType_DepthFloat16:
+                return "DepthFloat16"
+            case kCVPixelFormatType_DepthFloat32:
+                return "DepthFloat32"
+            case kCVPixelFormatType_DisparityFloat16:
+                return "DisparityFloat16"
+            case kCVPixelFormatType_DisparityFloat32:
+                return "DisparityFloat32"
+            default:
+                return "Unknown (\(format))"
+            }
         }
     }
 }

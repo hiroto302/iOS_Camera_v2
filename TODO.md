@@ -372,9 +372,9 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 - [x] Task 1.3: カメラ切り替え時の更新処理
 
 ### Phase 2: 撮影機能
-- [ ] Task 2.1: `setupCamera()` のコメント解除・改良
-- [ ] Task 2.2: `capturePhoto()` の設定有効化
-- [ ] Task 2.3: Matte データ取得処理の追加
+- [x] Task 2.1: `setupCamera()` のコメント解除・改良
+- [x] Task 2.2: `capturePhoto()` の設定有効化
+- [x] Task 2.3: Matte データ取得処理の追加
 
 ### Phase 3: プレビュー表示
 - [ ] Task 3.1: `MatteImageProcessor.swift` の作成
