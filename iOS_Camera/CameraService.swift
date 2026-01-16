@@ -58,6 +58,29 @@ class CameraService {
     ///
     /// カメラの切り替えや設定変更時に使用します。
     private var device: AVCaptureDevice?
+    
+    /// Portrait Effects Matte 対応デバイスを取得する
+    ///
+    /// 指定された位置のカメラで、Portrait Effects Matte に対応しているデバイスを取得します。
+    ///
+    /// - Parameter position: カメラの位置（`.front` または `.back`）
+    /// - Returns: 対応デバイス。見つからない場合は通常のカメラ
+    private func getPortraitMatteCompatibleDevice(for position: AVCaptureDevice.Position) -> AVCaptureDevice? {
+        // Portrait Matte 対応デバイスタイプの優先順位
+        let deviceTypes: [AVCaptureDevice.DeviceType] = position == .front
+            ? [.builtInTrueDepthCamera, .builtInWideAngleCamera]  // 前面: TrueDepth優先
+            : [.builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera]  // 背面: Dual優先
+        
+        // Discovery Sessionで利用可能なデバイスを検索
+        let discoverySession = AVCaptureDevice.DiscoverySession(
+            deviceTypes: deviceTypes,
+            mediaType: .video,
+            position: position
+        )
+        
+        // 最初に見つかった対応デバイスを返す
+        return discoverySession.devices.first
+    }
 
     /// カメラサービスを開始します
     ///
@@ -116,7 +139,7 @@ class CameraService {
     /// 既存のセッションがある場合は、それを停止してから新しいセッションを構成します。
     ///
     /// - Parameters:
-    ///   - settingDevice: 使用するカメラデバイス。デフォルトはシステムのデフォルトカメラ。
+    ///   - settingDevice: 使用するカメラデバイス。デフォルトは前面のTrueDepthカメラ。
     ///   - completion: セットアップ完了時のコールバック
     ///
     /// - Note: セッションの開始は Background Queue で実行されます。
@@ -129,7 +152,7 @@ class CameraService {
     /// 4. Output (写真出力) の追加
     /// 5. Preview Layer の設定
     /// 6. セッションの開始
-    private func setupCamera(settingDevice: AVCaptureDevice? = AVCaptureDevice.default(for: .video), completion: @escaping (Error?) -> ()) {
+    private func setupCamera(settingDevice: AVCaptureDevice? = nil, completion: @escaping (Error?) -> ()) {
         //  既にあるセッションの 停止/ Input・Output の削除 (deviceの更新時のために実行する必要がある）
         self.session?.stopRunning()
         self.session?.inputs.forEach { self.session?.removeInput($0) }
@@ -137,11 +160,18 @@ class CameraService {
         self.session = nil
 
         let session = AVCaptureSession()
-        if let device = settingDevice {
+        
+        // デバイスが指定されていない場合は、前面のPortrait Matte対応デバイスを取得
+        let device = settingDevice ?? getPortraitMatteCompatibleDevice(for: .front)
+        
+        if let device = device {
             do {
                 // 使用デバイスの決定
                 let input = try AVCaptureDeviceInput(device: device)
 
+                // セッションプリセットを設定（Portrait Matte には .photo が必要）
+                session.sessionPreset = .photo
+                
                 // Input・Output を Session に追加
                 if session.canAddInput(input) {
                     session.addInput(input)
@@ -150,15 +180,18 @@ class CameraService {
                     session.addOutput(output)
                 }
 
-                /* Portrait Matte 対応
+                // Portrait Matte 対応設定を有効化
                 if output.isDepthDataDeliverySupported {
-                    session.sessionPreset = .photo
-                    // 下記を true にする必要がある
+                    print("✅ Depth Data Delivery: Enabled")
                     output.isDepthDataDeliveryEnabled = true
                     output.isPortraitEffectsMatteDeliveryEnabled = output.isPortraitEffectsMatteDeliverySupported
                     output.enabledSemanticSegmentationMatteTypes = output.availableSemanticSegmentationMatteTypes
+                    
+                    print("   - Portrait Matte Delivery: \(output.isPortraitEffectsMatteDeliveryEnabled)")
+                    print("   - Available Semantic Segmentation Types: \(output.availableSemanticSegmentationMatteTypes)")
+                } else {
+                    print("❌ Depth Data Delivery: Not Supported")
                 }
-                 */
 
                 // PreviewLayer を Session に追加
                 previewLayer.videoGravity = .resizeAspectFill
@@ -171,6 +204,11 @@ class CameraService {
                 // 各変数を保持
                 self.session = session
                 self.device = device
+                
+                // Portrait Effects Matte サポート状況をチェック
+                print("\n🔍 Camera Setup Complete:")
+                _ = self.checkPortraitEffectsMatteSupport()
+                print("")
             } catch {
                 completion(error)
             }
@@ -302,6 +340,96 @@ class CameraService {
         */
 
         output.capturePhoto(with: settings, delegate: delegate!)
+    }
+
+    // MARK: - Portrait Effects Matte サポート
+    
+    /// Portrait Effects Matte に対応しているかチェックする
+    ///
+    /// 現在のカメラデバイスと出力設定が Portrait Effects Matte の配信をサポートしているかを確認します。
+    ///
+    /// - Returns: 対応している場合は `true`、非対応の場合は `false`
+    ///
+    /// ## 対応条件
+    ///
+    /// 以下の条件を両方満たす必要があります：
+    /// 1. デバイスが Depth Data の配信をサポート
+    /// 2. 出力が Portrait Effects Matte の配信をサポート
+    ///
+    /// ## 対応デバイス例
+    ///
+    /// - iPad Pro (2018以降、Face ID搭載) - 前面カメラ (`.builtInTrueDepthCamera`)
+    /// - iPad Pro (2020以降、LiDARスキャナ搭載) - 背面カメラ (`.builtInDualWideCamera`)
+    ///
+    /// - Note: カメラ切り替え時に再度チェックすることをお勧めします
+    func checkPortraitEffectsMatteSupport() -> Bool {
+        // 出力が Depth Data をサポートしているかチェック
+        let depthDataSupported = output.isDepthDataDeliverySupported
+        
+        // 出力が Portrait Effects Matte をサポートしているかチェック
+        let portraitMatteSupported = output.isPortraitEffectsMatteDeliverySupported
+        
+        // 両方サポートしている場合のみ true
+        let isSupported = depthDataSupported && portraitMatteSupported
+        
+        // デバッグログ出力
+        print("📷 Portrait Effects Matte Support Check:")
+        print("   - Depth Data Supported: \(depthDataSupported)")
+        print("   - Portrait Matte Supported: \(portraitMatteSupported)")
+        print("   - Overall Support: \(isSupported ? "✅ YES" : "❌ NO")")
+        
+        // デバイス情報も出力
+        if let device = device {
+            print("   - Device Type: \(device.deviceType)")
+            print("   - Position: \(device.position == .front ? "Front" : "Back")")
+            print("   - Model ID: \(device.modelID)")
+        } else {
+            print("   - Device: Not initialized")
+        }
+        
+        return isSupported
+    }
+    
+    /// 現在のデバイス情報を取得する
+    ///
+    /// デバッグやUI表示用にデバイスの詳細情報を返します。
+    ///
+    /// - Returns: デバイス名、位置、対応状況を含む文字列
+    func getDeviceInfo() -> String {
+        guard let device = device else {
+            return "デバイス未初期化"
+        }
+        
+        let position = device.position == .front ? "前面" : "背面"
+        let deviceType = getDeviceTypeName(device.deviceType)
+        let matteSupport = checkPortraitEffectsMatteSupport() ? "対応" : "非対応"
+        
+        return "📷 \(deviceType) (\(position)) - Portrait Matte: \(matteSupport)"
+    }
+    
+    /// デバイスタイプを日本語名に変換する
+    ///
+    /// - Parameter deviceType: AVCaptureDevice.DeviceType
+    /// - Returns: 日本語のデバイス名
+    private func getDeviceTypeName(_ deviceType: AVCaptureDevice.DeviceType) -> String {
+        switch deviceType {
+        case .builtInTrueDepthCamera:
+            return "TrueDepth Camera"
+        case .builtInDualWideCamera:
+            return "Dual Wide Camera"
+        case .builtInWideAngleCamera:
+            return "Wide Angle Camera"
+        case .builtInUltraWideCamera:
+            return "Ultra Wide Camera"
+        case .builtInTelephotoCamera:
+            return "Telephoto Camera"
+        case .builtInDualCamera:
+            return "Dual Camera"
+        case .builtInTripleCamera:
+            return "Triple Camera"
+        default:
+            return "Unknown Camera"
+        }
     }
 
     /* Portrait Matte 対応

@@ -367,9 +367,9 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 ## 📝 実装チェックリスト
 
 ### Phase 1: デバイス対応確認
-- [ ] Task 1.1: `checkPortraitEffectsMatteSupport()` メソッドの実装
-- [ ] Task 1.2: デバイス情報表示 UI の追加
-- [ ] Task 1.3: カメラ切り替え時の更新処理
+- [x] Task 1.1: `checkPortraitEffectsMatteSupport()` メソッドの実装
+- [x] Task 1.2: デバイス情報表示 UI の追加
+- [x] Task 1.3: カメラ切り替え時の更新処理
 
 ### Phase 2: 撮影機能
 - [ ] Task 2.1: `setupCamera()` のコメント解除・改良
@@ -383,7 +383,7 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 - [ ] Task 3.4: `CustomCameraView.swift` の更新
 
 ### Phase 4: デバッグ・検証
-- [ ] Task 4.1: ログ出力の追加
+- [x] Task 4.1: ログ出力の追加
 - [ ] Task 4.2: エラーハンドリングの強化
 - [ ] Task 4.3: 実機テスト
 
