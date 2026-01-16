@@ -28,7 +28,7 @@
 		A4127E8F2F18B9EB00644BFE /* ARCHITECTURE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ARCHITECTURE.md; sourceTree = "<group>"; };
 		A4127E902F18BD0300644BFE /* Documentation.docciOS_Camera.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Documentation.docciOS_Camera.md; sourceTree = "<group>"; };
 		A4127E922F18BD1800644BFE /* DOCC_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = DOCC_GUIDE.md; sourceTree = "<group>"; };
-		A436CF4C2F17D4EF00A700DC /* .gitignore 2 */ = {isa = PBXFileReference; lastKnownFileType = text; path = ".gitignore 2"; sourceTree = "<group>"; };
+		A451D2C32F1A1CCE003BE441 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
 		A75318BD2BAB0920000DCB20 /* CountDownTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountDownTimer.swift; sourceTree = "<group>"; };
 		A75318C02BAB331A000DCB20 /* MonochromeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonochromeImage.swift; sourceTree = "<group>"; };
 		A75318C22BAB3A3C000DCB20 /* CameraAppDocumentsDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraAppDocumentsDirectory.swift; sourceTree = "<group>"; };
@@ -69,8 +69,8 @@
 			children = (
 				A7EDCBAB2BA5B93E000942FD /* iOS_Camera */,
 				A7EDCBAA2BA5B93E000942FD /* Products */,
-				A436CF4C2F17D4EF00A700DC /* .gitignore 2 */,
 				A4127E8F2F18B9EB00644BFE /* ARCHITECTURE.md */,
+				A451D2C32F1A1CCE003BE441 /* TODO.md */,
 			);
 			sourceTree = "<group>";
 		};
