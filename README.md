@@ -1,7 +1,9 @@
 ### 開発環境 
-- XCode Version 15.3
+- XCode Version 26.2
+- macOS 26.2
 - iOS Version 17.3.1
 - iPhone 14 Pro
+- iPad Pro(12.9インチ)(第3世代)
 
 ### 実装機能
 - カメラ撮影機能
