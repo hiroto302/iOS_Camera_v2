@@ -52,6 +52,20 @@ struct CapturedPhotoData {
     /// - Note: Phase 3.5 で追加。背景置き換え機能に必要です。
     let matte: AVPortraitEffectsMatte?
     
+    /// Semantic Segmentation Matte の辞書（オプション）
+    ///
+    /// 髪、肌、歯などの部位ごとのマットデータを保持します。
+    /// キーは `AVSemanticSegmentationMatte.MatteType`、値は `AVSemanticSegmentationMatte` です。
+    ///
+    /// ## 含まれる可能性のあるタイプ
+    ///
+    /// - `.hair`: 髪のマット
+    /// - `.skin`: 肌のマット
+    /// - `.teeth`: 歯のマット
+    ///
+    /// - Note: Phase 3.7 で追加。人物の部位ごとのエフェクト機能に必要です。
+    let semanticSegmentationMattes: [AVSemanticSegmentationMatte.MatteType: AVSemanticSegmentationMatte]?
+    
     // MARK: - Computed Properties
     
     /// Matte データが利用可能かどうか
@@ -69,5 +83,32 @@ struct CapturedPhotoData {
     /// - Returns: Matte データが存在する場合は `true`、それ以外は `false`
     var hasMatteData: Bool {
         return matte != nil
+    }
+    
+    /// 髪のマットが利用可能かどうか
+    ///
+    /// Semantic Segmentation Matte の中に髪のマットが存在する場合に `true` を返します。
+    ///
+    /// - Returns: 髪のマットが存在する場合は `true`、それ以外は `false`
+    var hasHairMatte: Bool {
+        return semanticSegmentationMattes?[.hair] != nil
+    }
+    
+    /// 肌のマットが利用可能かどうか
+    ///
+    /// Semantic Segmentation Matte の中に肌のマットが存在する場合に `true` を返します。
+    ///
+    /// - Returns: 肌のマットが存在する場合は `true`、それ以外は `false`
+    var hasSkinMatte: Bool {
+        return semanticSegmentationMattes?[.skin] != nil
+    }
+    
+    /// 歯のマットが利用可能かどうか
+    ///
+    /// Semantic Segmentation Matte の中に歯のマットが存在する場合に `true` を返します。
+    ///
+    /// - Returns: 歯のマットが存在する場合は `true`、それ以外は `false`
+    var hasTeethMatte: Bool {
+        return semanticSegmentationMattes?[.teeth] != nil
     }
 }

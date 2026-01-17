@@ -69,6 +69,36 @@ struct OutputPhotoView: View {
     /// `true` のときに人物がモノクロになった画像が表示されます。
     @State private var showingMonochromeSubject = false
     
+    /// 髪の色が変更された合成画像
+    ///
+    /// Semantic Segmentation Matte（髪）を使用して生成された画像を保持します。
+    @State private var coloredHairImage: UIImage?
+    
+    /// 髪の色変更画像を表示するかどうか
+    ///
+    /// `true` のときに髪の色が変更された画像が表示されます。
+    @State private var showingColoredHair = false
+    
+    /// 肌が明るくなった合成画像
+    ///
+    /// Semantic Segmentation Matte（肌）を使用して生成された画像を保持します。
+    @State private var brightenedSkinImage: UIImage?
+    
+    /// 肌明るくした画像を表示するかどうか
+    ///
+    /// `true` のときに肌が明るくなった画像が表示されます。
+    @State private var showingBrightenedSkin = false
+    
+    /// 歯がホワイトニングされた合成画像
+    ///
+    /// Semantic Segmentation Matte（歯）を使用して生成された画像を保持します。
+    @State private var whitenedTeethImage: UIImage?
+    
+    /// 歯ホワイトニング画像を表示するかどうか
+    ///
+    /// `true` のときに歯がホワイトニングされた画像が表示されます。
+    @State private var showingWhitenedTeeth = false
+    
     /// 保存完了メッセージを表示するかどうか
     @State private var showingSaveMessage = false
     
@@ -108,7 +138,28 @@ struct OutputPhotoView: View {
                 
                 VStack(spacing: 20) {
                     // 画像プレビュー
-                    if showingMonochromeSubject, let monoImage = monochromeSubjectImage {
+                    if showingWhitenedTeeth, let whitenedImage = whitenedTeethImage {
+                        // 歯がホワイトニングされた画像を表示
+                        Image(uiImage: whitenedImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding()
+                    } else if showingBrightenedSkin, let brightenedImage = brightenedSkinImage {
+                        // 肌が明るくなった画像を表示
+                        Image(uiImage: brightenedImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding()
+                    } else if showingColoredHair, let hairImage = coloredHairImage {
+                        // 髪の色が変更された画像を表示
+                        Image(uiImage: hairImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding()
+                    } else if showingMonochromeSubject, let monoImage = monochromeSubjectImage {
                         // 人物がモノクロになった画像を表示
                         Image(uiImage: monoImage)
                             .resizable()
@@ -161,8 +212,7 @@ struct OutputPhotoView: View {
                         .onChange(of: showingMatte) { newValue in
                             // Matte 表示に切り替えたら、他のエフェクト表示をオフにする
                             if newValue {
-                                showingGreenBackground = false
-                                showingMonochromeSubject = false
+                                resetAllEffectsExcept(.matte)
                             }
                         }
                         
@@ -201,6 +251,67 @@ struct OutputPhotoView: View {
                             .cornerRadius(15)
                         }
                         .disabled(monochromeSubjectImage == nil && !canGenerateMonochromeSubject())
+                        
+                        // Semantic Segmentation Matte エフェクト（Phase 3.7）
+                        // 髪の色変更ボタン（髪のマットがある場合のみ）
+                        if photoData.hasHairMatte {
+                            Button(action: {
+                                changeHairColor()
+                            }) {
+                                HStack {
+                                    Image(systemName: showingColoredHair ? "checkmark.circle.fill" : "sparkles")
+                                        .font(.title2)
+                                    Text(showingColoredHair ? "カラー髪を表示中" : "髪の色を変更")
+                                        .font(.headline)
+                                }
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 40)
+                                .padding(.vertical, 15)
+                                .background(showingColoredHair ? Color.pink.opacity(0.9) : Color.pink.opacity(0.5))
+                                .cornerRadius(15)
+                            }
+                            .disabled(coloredHairImage == nil && !canGenerateColoredHair())
+                        }
+                        
+                        // 肌を明るくするボタン（肌のマットがある場合のみ）
+                        if photoData.hasSkinMatte {
+                            Button(action: {
+                                brightenSkin()
+                            }) {
+                                HStack {
+                                    Image(systemName: showingBrightenedSkin ? "checkmark.circle.fill" : "sun.max.fill")
+                                        .font(.title2)
+                                    Text(showingBrightenedSkin ? "美肌を表示中" : "肌を明るくする")
+                                        .font(.headline)
+                                }
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 40)
+                                .padding(.vertical, 15)
+                                .background(showingBrightenedSkin ? Color.orange.opacity(0.9) : Color.orange.opacity(0.5))
+                                .cornerRadius(15)
+                            }
+                            .disabled(brightenedSkinImage == nil && !canGenerateBrightenedSkin())
+                        }
+                        
+                        // 歯をホワイトニングするボタン（歯のマットがある場合のみ）
+                        if photoData.hasTeethMatte {
+                            Button(action: {
+                                whitenTeeth()
+                            }) {
+                                HStack {
+                                    Image(systemName: showingWhitenedTeeth ? "checkmark.circle.fill" : "mouth.fill")
+                                        .font(.title2)
+                                    Text(showingWhitenedTeeth ? "ホワイトニングを表示中" : "歯をホワイトニング")
+                                        .font(.headline)
+                                }
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 40)
+                                .padding(.vertical, 15)
+                                .background(showingWhitenedTeeth ? Color.cyan.opacity(0.9) : Color.cyan.opacity(0.5))
+                                .cornerRadius(15)
+                            }
+                            .disabled(whitenedTeethImage == nil && !canGenerateWhitenedTeeth())
+                        }
                     }
                     
                     // ボタン群
@@ -305,8 +416,7 @@ struct OutputPhotoView: View {
         if let _ = greenBackgroundImage {
             showingGreenBackground.toggle()
             if showingGreenBackground {
-                showingMatte = false
-                showingMonochromeSubject = false
+                resetAllEffectsExcept(.greenBackground)
             }
             return
         }
@@ -330,8 +440,7 @@ struct OutputPhotoView: View {
         
         if greenBackgroundImage != nil {
             showingGreenBackground = true
-            showingMatte = false
-            showingMonochromeSubject = false
+            resetAllEffectsExcept(.greenBackground)
             print("✅ Green background successfully generated!")
         } else {
             print("❌ Failed to generate green background image")
@@ -370,8 +479,7 @@ struct OutputPhotoView: View {
         if let _ = monochromeSubjectImage {
             showingMonochromeSubject.toggle()
             if showingMonochromeSubject {
-                showingMatte = false
-                showingGreenBackground = false
+                resetAllEffectsExcept(.monochromeSubject)
             }
             return
         }
@@ -394,11 +502,231 @@ struct OutputPhotoView: View {
         
         if monochromeSubjectImage != nil {
             showingMonochromeSubject = true
-            showingMatte = false
-            showingGreenBackground = false
+            resetAllEffectsExcept(.monochromeSubject)
             print("✅ Monochrome subject image successfully generated!")
         } else {
             print("❌ Failed to generate monochrome subject image")
+        }
+    }
+    
+    // MARK: - Semantic Segmentation エフェクト（Phase 3.7）
+    
+    /// 髪の色変更画像を生成できるかチェック
+    ///
+    /// 髪のマットと元画像が両方揃っている場合に `true` を返します。
+    ///
+    /// - Returns: 髪の色変更画像の生成が可能な場合は `true`
+    private func canGenerateColoredHair() -> Bool {
+        guard let photoData = photoData,
+              photoData.hasHairMatte,
+              capturedImage != nil else {
+            return false
+        }
+        return true
+    }
+    
+    /// 髪の色を変更した画像を生成・表示
+    ///
+    /// Semantic Segmentation Matte（髪）を使用して、髪の色を変更します。
+    ///
+    /// ## 処理フロー
+    ///
+    /// 1. 髪のマットと元画像の存在確認
+    /// 2. `MatteImageProcessor.changeHairColor` を使用して髪の色を変更
+    /// 3. 結果を `coloredHairImage` に保存
+    /// 4. 表示フラグを切り替え
+    ///
+    /// - Note: デフォルトでピンク色に変更されます。
+    private func changeHairColor() {
+        // すでに生成済みの場合は表示を切り替えるだけ
+        if let _ = coloredHairImage {
+            showingColoredHair.toggle()
+            if showingColoredHair {
+                resetAllEffectsExcept(.coloredHair)
+            }
+            return
+        }
+        
+        // 必要なデータが揃っているか確認
+        guard let image = capturedImage,
+              let photoData = photoData,
+              let hairMatte = photoData.semanticSegmentationMattes?[.hair] else {
+            print("❌ Cannot change hair color: Missing image or hair matte data")
+            return
+        }
+        
+        print("💇 Changing hair color...")
+        
+        // 髪の色を変更（デフォルト: ピンク）
+        coloredHairImage = MatteImageProcessor.changeHairColor(
+            originalImage: image,
+            hairMatte: hairMatte,
+            targetColor: .systemPink,
+            intensity: 0.7
+        )
+        
+        if coloredHairImage != nil {
+            showingColoredHair = true
+            resetAllEffectsExcept(.coloredHair)
+            print("✅ Hair color changed successfully!")
+        } else {
+            print("❌ Failed to change hair color")
+        }
+    }
+    
+    /// 肌明るくした画像を生成できるかチェック
+    ///
+    /// 肌のマットと元画像が両方揃っている場合に `true` を返します。
+    ///
+    /// - Returns: 肌明るくした画像の生成が可能な場合は `true`
+    private func canGenerateBrightenedSkin() -> Bool {
+        guard let photoData = photoData,
+              photoData.hasSkinMatte,
+              capturedImage != nil else {
+            return false
+        }
+        return true
+    }
+    
+    /// 肌を明るくした画像を生成・表示
+    ///
+    /// Semantic Segmentation Matte（肌）を使用して、肌を明るくします。
+    ///
+    /// ## 処理フロー
+    ///
+    /// 1. 肌のマットと元画像の存在確認
+    /// 2. `MatteImageProcessor.brightenSkin` を使用して肌を明るく
+    /// 3. 結果を `brightenedSkinImage` に保存
+    /// 4. 表示フラグを切り替え
+    private func brightenSkin() {
+        // すでに生成済みの場合は表示を切り替えるだけ
+        if let _ = brightenedSkinImage {
+            showingBrightenedSkin.toggle()
+            if showingBrightenedSkin {
+                resetAllEffectsExcept(.brightenedSkin)
+            }
+            return
+        }
+        
+        // 必要なデータが揃っているか確認
+        guard let image = capturedImage,
+              let photoData = photoData,
+              let skinMatte = photoData.semanticSegmentationMattes?[.skin] else {
+            print("❌ Cannot brighten skin: Missing image or skin matte data")
+            return
+        }
+        
+        print("✨ Brightening skin...")
+        
+        // 肌を明るくする
+        brightenedSkinImage = MatteImageProcessor.brightenSkin(
+            originalImage: image,
+            skinMatte: skinMatte,
+            brightness: 0.2
+        )
+        
+        if brightenedSkinImage != nil {
+            showingBrightenedSkin = true
+            resetAllEffectsExcept(.brightenedSkin)
+            print("✅ Skin brightened successfully!")
+        } else {
+            print("❌ Failed to brighten skin")
+        }
+    }
+    
+    /// 歯ホワイトニング画像を生成できるかチェック
+    ///
+    /// 歯のマットと元画像が両方揃っている場合に `true` を返します。
+    ///
+    /// - Returns: 歯ホワイトニング画像の生成が可能な場合は `true`
+    private func canGenerateWhitenedTeeth() -> Bool {
+        guard let photoData = photoData,
+              photoData.hasTeethMatte,
+              capturedImage != nil else {
+            return false
+        }
+        return true
+    }
+    
+    /// 歯をホワイトニングした画像を生成・表示
+    ///
+    /// Semantic Segmentation Matte（歯）を使用して、歯を白くします。
+    ///
+    /// ## 処理フロー
+    ///
+    /// 1. 歯のマットと元画像の存在確認
+    /// 2. `MatteImageProcessor.whitenTeeth` を使用して歯をホワイトニング
+    /// 3. 結果を `whitenedTeethImage` に保存
+    /// 4. 表示フラグを切り替え
+    private func whitenTeeth() {
+        // すでに生成済みの場合は表示を切り替えるだけ
+        if let _ = whitenedTeethImage {
+            showingWhitenedTeeth.toggle()
+            if showingWhitenedTeeth {
+                resetAllEffectsExcept(.whitenedTeeth)
+            }
+            return
+        }
+        
+        // 必要なデータが揃っているか確認
+        guard let image = capturedImage,
+              let photoData = photoData,
+              let teethMatte = photoData.semanticSegmentationMattes?[.teeth] else {
+            print("❌ Cannot whiten teeth: Missing image or teeth matte data")
+            return
+        }
+        
+        print("😁 Whitening teeth...")
+        
+        // 歯をホワイトニング
+        whitenedTeethImage = MatteImageProcessor.whitenTeeth(
+            originalImage: image,
+            teethMatte: teethMatte,
+            whitening: 0.5
+        )
+        
+        if whitenedTeethImage != nil {
+            showingWhitenedTeeth = true
+            resetAllEffectsExcept(.whitenedTeeth)
+            print("✅ Teeth whitened successfully!")
+        } else {
+            print("❌ Failed to whiten teeth")
+        }
+    }
+    
+    /// エフェクトの種類を定義
+    private enum EffectType {
+        case matte
+        case greenBackground
+        case monochromeSubject
+        case coloredHair
+        case brightenedSkin
+        case whitenedTeeth
+    }
+    
+    /// 指定したエフェクト以外をすべてオフにする
+    ///
+    /// 複数のエフェクトが同時に表示されないように制御します。
+    ///
+    /// - Parameter activeEffect: 表示を維持するエフェクトタイプ
+    private func resetAllEffectsExcept(_ activeEffect: EffectType) {
+        if activeEffect != .matte {
+            showingMatte = false
+        }
+        if activeEffect != .greenBackground {
+            showingGreenBackground = false
+        }
+        if activeEffect != .monochromeSubject {
+            showingMonochromeSubject = false
+        }
+        if activeEffect != .coloredHair {
+            showingColoredHair = false
+        }
+        if activeEffect != .brightenedSkin {
+            showingBrightenedSkin = false
+        }
+        if activeEffect != .whitenedTeeth {
+            showingWhitenedTeeth = false
         }
     }
     

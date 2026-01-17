@@ -93,6 +93,7 @@ struct CustomCameraView: View {
                         // Portrait Effects Matte の処理
                         var matteData: Data? = nil
                         var portraitMatte: AVPortraitEffectsMatte? = nil
+                        var semanticMattes: [AVSemanticSegmentationMatte.MatteType: AVSemanticSegmentationMatte]? = nil
                         
                         if let matte = photo.portraitEffectsMatte {
                             print("🎨 Portrait Effects Matte detected in CustomCameraView")
@@ -112,11 +113,40 @@ struct CustomCameraView: View {
                             print("ℹ️  No Portrait Effects Matte in this photo")
                         }
                         
-                        // CapturedPhotoData を作成（AVPortraitEffectsMatte を含む）
+                        // Semantic Segmentation Matte の処理（Phase 3.7）
+                        if #available(iOS 13.0, *) {
+                            var tempMattes: [AVSemanticSegmentationMatte.MatteType: AVSemanticSegmentationMatte] = [:]
+                            
+                            // 髪のマット取得
+                            if let hairMatte = try? photo.semanticSegmentationMatte(for: .hair) {
+                                tempMattes[.hair] = hairMatte
+                                print("💇 Hair Matte detected")
+                            }
+                            
+                            // 肌のマット取得
+                            if let skinMatte = try? photo.semanticSegmentationMatte(for: .skin) {
+                                tempMattes[.skin] = skinMatte
+                                print("👤 Skin Matte detected")
+                            }
+                            
+                            // 歯のマット取得
+                            if let teethMatte = try? photo.semanticSegmentationMatte(for: .teeth) {
+                                tempMattes[.teeth] = teethMatte
+                                print("😁 Teeth Matte detected")
+                            }
+                            
+                            if !tempMattes.isEmpty {
+                                semanticMattes = tempMattes
+                                print("✅ Total Semantic Segmentation Mattes: \(tempMattes.count)")
+                            }
+                        }
+                        
+                        // CapturedPhotoData を作成（AVPortraitEffectsMatte と Semantic Mattes を含む）
                         capturedPhotoData = CapturedPhotoData(
                             imageData: data,
                             matteData: matteData,
-                            matte: portraitMatte
+                            matte: portraitMatte,
+                            semanticSegmentationMattes: semanticMattes
                         )
 
                         // 撮影成功後 OutputPhotoView へ遷移

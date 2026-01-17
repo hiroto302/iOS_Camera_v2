@@ -380,8 +380,10 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 <!--    - [ ] Task 3.6.3: 人物の彩度調整（スライダー付き）-->
 
 ### Phase 3.7
-    - [ ] Task 3.7.1: Semantic Segmentation Matte の取得（肌・髪・歯）
-    - [ ] Task 3.7.2: 髪の色を変更する機能
+    - [x] Task 3.7.1: Semantic Segmentation Matte の取得（肌・髪・歯）
+    - [x] Task 3.7.2: 髪の色を変更する機能
+    - [x] Task 3.7.3: 肌を明るくする機能（美肌効果）
+    - [x] Task 3.7.4: 歯をホワイトニングする機能
 <!--    - [ ] Task 3.7.2: 美肌効果（基本版）-->
 <!--    - [ ] Task 3.7.3: 美肌効果（高度版：明るさ+スムージング）-->
 <!--    - [ ] Task 3.7.4: 歯のホワイトニング-->

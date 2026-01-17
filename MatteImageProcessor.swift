@@ -239,6 +239,233 @@ class MatteImageProcessor {
         return convertCIImageToUIImage(outputImage)
     }
     
+    // MARK: - Semantic Segmentation エフェクト（Phase 3.7）
+    
+    /// 髪の色を変更する
+    ///
+    /// Semantic Segmentation Matte（髪のマット）を使用して、髪の色だけを変更します。
+    ///
+    /// - Parameters:
+    ///   - originalImage: 元の写真
+    ///   - hairMatte: 髪のセマンティックセグメンテーションマット
+    ///   - targetColor: 変更後の髪の色（デフォルト: ピンク）
+    ///   - intensity: 色の適用強度（0.0〜1.0、デフォルト: 0.7）
+    /// - Returns: 髪の色が変更された画像、失敗時は `nil`
+    ///
+    /// ## 動作の仕組み
+    ///
+    /// 1. 髪のマットを元画像のサイズにリサイズ
+    /// 2. 髪の部分を指定色で塗りつぶした画像を作成
+    /// 3. マットを使用して元画像と合成
+    /// 4. 強度パラメータで元の色とブレンド
+    ///
+    /// ## 使用例
+    ///
+    /// ```swift
+    /// let pinkHairImage = MatteImageProcessor.changeHairColor(
+    ///     originalImage: photo,
+    ///     hairMatte: hairSegmentationMatte,
+    ///     targetColor: .systemPink,
+    ///     intensity: 0.7
+    /// )
+    /// ```
+    ///
+    /// - Note: `CIColorMatrix` フィルターを使用して色変更を行います。
+    static func changeHairColor(
+        originalImage: UIImage,
+        hairMatte: AVSemanticSegmentationMatte,
+        targetColor: UIColor = .systemPink,
+        intensity: CGFloat = 0.7
+    ) -> UIImage? {
+        guard let originalCIImage = CIImage(image: originalImage) else {
+            print("❌ Failed to create CIImage from original image")
+            return nil
+        }
+        
+        let hairMatteCIImage = CIImage(cvPixelBuffer: hairMatte.mattingImage)
+        
+        // Matte を元画像のサイズにリサイズ
+        let scaleX = originalCIImage.extent.width / hairMatteCIImage.extent.width
+        let scaleY = originalCIImage.extent.height / hairMatteCIImage.extent.height
+        let resizedHairMatte = hairMatteCIImage.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+        
+        // 指定色の画像を生成
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        targetColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let colorCIColor = CIColor(red: red, green: green, blue: blue, alpha: alpha)
+        
+        let colorImage = CIImage(color: colorCIColor)
+            .cropped(to: originalCIImage.extent)
+        
+        // CIBlendWithMask を使用して髪の部分に色を適用
+        guard let blendFilter = CIFilter(name: "CIBlendWithMask") else {
+            print("❌ CIBlendWithMask filter not available")
+            return nil
+        }
+        
+        blendFilter.setValue(colorImage, forKey: kCIInputImageKey)           // 色画像
+        blendFilter.setValue(originalCIImage, forKey: kCIInputBackgroundImageKey) // 元画像
+        blendFilter.setValue(resizedHairMatte, forKey: kCIInputMaskImageKey)      // 髪マット
+        
+        guard let coloredHairImage = blendFilter.outputImage else {
+            print("❌ Failed to apply color to hair")
+            return nil
+        }
+        
+        // 強度パラメータでブレンド（元の色と新しい色の混合）
+        guard let dissolveFilter = CIFilter(name: "CIDissolveTransition") else {
+            print("❌ CIDissolveTransition filter not available")
+            return nil
+        }
+        
+        dissolveFilter.setValue(originalCIImage, forKey: kCIInputImageKey)
+        dissolveFilter.setValue(coloredHairImage, forKey: "inputTargetImage")
+        dissolveFilter.setValue(NSNumber(value: intensity), forKey: "inputTime")
+        
+        guard let outputImage = dissolveFilter.outputImage else {
+            print("❌ Failed to blend with intensity")
+            return nil
+        }
+        
+        print("✅ Hair color changed successfully")
+        return convertCIImageToUIImage(outputImage)
+    }
+    
+    /// 肌を明るくする（美肌効果の基本版）
+    ///
+    /// Semantic Segmentation Matte（肌のマット）を使用して、肌の部分だけを明るくします。
+    ///
+    /// - Parameters:
+    ///   - originalImage: 元の写真
+    ///   - skinMatte: 肌のセマンティックセグメンテーションマット
+    ///   - brightness: 明るさの調整値（-1.0〜1.0、デフォルト: 0.2）
+    /// - Returns: 肌が明るくなった画像、失敗時は `nil`
+    ///
+    /// ## 動作の仕組み
+    ///
+    /// 1. 肌のマットを元画像のサイズにリサイズ
+    /// 2. `CIColorControls` フィルターで明るさを調整
+    /// 3. マットを使用して肌部分だけに適用
+    ///
+    /// - Note: `brightness` は -1.0（暗い）〜 1.0（明るい）の範囲で指定します。
+    static func brightenSkin(
+        originalImage: UIImage,
+        skinMatte: AVSemanticSegmentationMatte,
+        brightness: CGFloat = 0.2
+    ) -> UIImage? {
+        guard let originalCIImage = CIImage(image: originalImage) else {
+            print("❌ Failed to create CIImage from original image")
+            return nil
+        }
+        
+        let skinMatteCIImage = CIImage(cvPixelBuffer: skinMatte.mattingImage)
+        
+        // Matte を元画像のサイズにリサイズ
+        let scaleX = originalCIImage.extent.width / skinMatteCIImage.extent.width
+        let scaleY = originalCIImage.extent.height / skinMatteCIImage.extent.height
+        let resizedSkinMatte = skinMatteCIImage.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+        
+        // 明るさを調整したフィルターを適用
+        guard let brightnessFilter = CIFilter(name: "CIColorControls") else {
+            print("❌ CIColorControls filter not available")
+            return nil
+        }
+        
+        brightnessFilter.setValue(originalCIImage, forKey: kCIInputImageKey)
+        brightnessFilter.setValue(NSNumber(value: brightness), forKey: kCIInputBrightnessKey)
+        
+        guard let brightenedImage = brightnessFilter.outputImage else {
+            print("❌ Failed to brighten image")
+            return nil
+        }
+        
+        // CIBlendWithMask を使用して肌部分だけに適用
+        guard let blendFilter = CIFilter(name: "CIBlendWithMask") else {
+            print("❌ CIBlendWithMask filter not available")
+            return nil
+        }
+        
+        blendFilter.setValue(brightenedImage, forKey: kCIInputImageKey)       // 明るい画像
+        blendFilter.setValue(originalCIImage, forKey: kCIInputBackgroundImageKey) // 元画像
+        blendFilter.setValue(resizedSkinMatte, forKey: kCIInputMaskImageKey)      // 肌マット
+        
+        guard let outputImage = blendFilter.outputImage else {
+            print("❌ Failed to blend brightened skin")
+            return nil
+        }
+        
+        print("✅ Skin brightening applied successfully")
+        return convertCIImageToUIImage(outputImage)
+    }
+    
+    /// 歯をホワイトニングする
+    ///
+    /// Semantic Segmentation Matte（歯のマット）を使用して、歯を白くします。
+    ///
+    /// - Parameters:
+    ///   - originalImage: 元の写真
+    ///   - teethMatte: 歯のセマンティックセグメンテーションマット
+    ///   - whitening: ホワイトニングの強度（0.0〜1.0、デフォルト: 0.5）
+    /// - Returns: 歯が白くなった画像、失敗時は `nil`
+    ///
+    /// ## 動作の仕組み
+    ///
+    /// 1. 歯のマットを元画像のサイズにリサイズ
+    /// 2. 明るさと彩度を調整して白さを強調
+    /// 3. マットを使用して歯部分だけに適用
+    ///
+    /// - Note: `whitening` は 0.0（変化なし）〜 1.0（最大白さ）の範囲で指定します。
+    static func whitenTeeth(
+        originalImage: UIImage,
+        teethMatte: AVSemanticSegmentationMatte,
+        whitening: CGFloat = 0.5
+    ) -> UIImage? {
+        guard let originalCIImage = CIImage(image: originalImage) else {
+            print("❌ Failed to create CIImage from original image")
+            return nil
+        }
+        
+        let teethMatteCIImage = CIImage(cvPixelBuffer: teethMatte.mattingImage)
+        
+        // Matte を元画像のサイズにリサイズ
+        let scaleX = originalCIImage.extent.width / teethMatteCIImage.extent.width
+        let scaleY = originalCIImage.extent.height / teethMatteCIImage.extent.height
+        let resizedTeethMatte = teethMatteCIImage.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+        
+        // 明るさと彩度を調整（白く見えるように）
+        guard let colorFilter = CIFilter(name: "CIColorControls") else {
+            print("❌ CIColorControls filter not available")
+            return nil
+        }
+        
+        colorFilter.setValue(originalCIImage, forKey: kCIInputImageKey)
+        colorFilter.setValue(NSNumber(value: whitening * 0.3), forKey: kCIInputBrightnessKey) // 明るく
+        colorFilter.setValue(NSNumber(value: 1.0 - whitening * 0.3), forKey: kCIInputSaturationKey) // 彩度を下げる
+        
+        guard let whitenedImage = colorFilter.outputImage else {
+            print("❌ Failed to whiten image")
+            return nil
+        }
+        
+        // CIBlendWithMask を使用して歯部分だけに適用
+        guard let blendFilter = CIFilter(name: "CIBlendWithMask") else {
+            print("❌ CIBlendWithMask filter not available")
+            return nil
+        }
+        
+        blendFilter.setValue(whitenedImage, forKey: kCIInputImageKey)         // 白い画像
+        blendFilter.setValue(originalCIImage, forKey: kCIInputBackgroundImageKey) // 元画像
+        blendFilter.setValue(resizedTeethMatte, forKey: kCIInputMaskImageKey)     // 歯マット
+        
+        guard let outputImage = blendFilter.outputImage else {
+            print("❌ Failed to blend whitened teeth")
+            return nil
+        }
+        
+        print("✅ Teeth whitening applied successfully")
+        return convertCIImageToUIImage(outputImage)
+    }
+    
     // MARK: - データ変換
     
     /// AVPortraitEffectsMatte を Data 形式に変換
