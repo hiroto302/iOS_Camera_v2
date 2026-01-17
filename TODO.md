@@ -210,25 +210,7 @@ class MatteImageProcessor {
 **新規ファイル**: `CapturedPhotoData.swift`
 
 **実装内容**:
-```swift
-import Foundation
 
-/// 撮影した写真データを保持する構造体
-struct CapturedPhotoData {
-    /// オリジナルの写真データ
-    let imageData: Data
-    
-    /// Portrait Effects Matte データ（オプション）
-    let matteData: Data?
-    
-    /// Matte が利用可能かどうか
-    var hasMatteData: Bool {
-        return matteData != nil
-    }
-}
-```
-
----
 
 #### Task 3.3: プレビュー画面の拡張
 
@@ -377,10 +359,10 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 - [x] Task 2.3: Matte データ取得処理の追加
 
 ### Phase 3: プレビュー表示
-- [ ] Task 3.1: `MatteImageProcessor.swift` の作成
-- [ ] Task 3.2: `CapturedPhotoData.swift` の作成
-- [ ] Task 3.3: `OutputPhotoView.swift` の拡張
-- [ ] Task 3.4: `CustomCameraView.swift` の更新
+- [x] Task 3.1: `MatteImageProcessor.swift` の作成
+- [x] Task 3.2: `CapturedPhotoData.swift` の作成
+- [x] Task 3.3: `OutputPhotoView.swift` の拡張
+- [x] Task 3.4: `CustomCameraView.swift` の更新
 
 ### Phase 4: デバッグ・検証
 - [x] Task 4.1: ログ出力の追加

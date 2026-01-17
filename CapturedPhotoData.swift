@@ -1,0 +1,63 @@
+import Foundation
+
+/// 撮影した写真データを保持する構造体
+///
+/// カメラで撮影した写真のオリジナル画像データと、
+/// Portrait Effects Matte データを一緒に保持します。
+///
+/// ## 主な用途
+///
+/// - 撮影データの一元管理
+/// - Matte データの有無を判定
+/// - プレビュー画面へのデータ受け渡し
+///
+/// ## 使用例
+///
+/// ```swift
+/// let photoData = CapturedPhotoData(
+///     imageData: originalImageData,
+///     matteData: matteImageData
+/// )
+///
+/// if photoData.hasMatteData {
+///     // Matte プレビューを表示
+/// }
+/// ```
+///
+/// - Note: Matte データはオプショナルであり、非対応デバイスでは `nil` になります。
+struct CapturedPhotoData {
+    
+    // MARK: - Properties
+    
+    /// オリジナルの写真データ
+    ///
+    /// 撮影された元の画像を JPEG または HEIF 形式で保持します。
+    let imageData: Data
+    
+    /// Portrait Effects Matte データ（オプション）
+    ///
+    /// Portrait Effects Matte が利用可能な場合に設定されます。
+    /// グレースケール画像データ（PNG 形式）として保持されます。
+    ///
+    /// - Note: デバイスが非対応の場合や、Matte が取得できなかった場合は `nil` になります。
+    let matteData: Data?
+    
+    // MARK: - Computed Properties
+    
+    /// Matte データが利用可能かどうか
+    ///
+    /// `matteData` が `nil` でない場合に `true` を返します。
+    ///
+    /// ## 使用例
+    ///
+    /// ```swift
+    /// if photoData.hasMatteData {
+    ///     // Matte プレビュー UI を表示
+    /// }
+    /// ```
+    ///
+    /// - Returns: Matte データが存在する場合は `true`、それ以外は `false`
+    var hasMatteData: Bool {
+        return matteData != nil
+    }
+}

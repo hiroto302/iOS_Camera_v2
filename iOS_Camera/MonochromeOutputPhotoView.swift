@@ -1,7 +1,7 @@
 import SwiftUI
 import CoreImage.CIFilterBuiltins
 
-struct OutputPhotoView: View {
+struct MonochromeOutputPhotoView: View {
     // 撮影された画像を保持する変数
     @Binding var capturedImage: UIImage?
     @Environment(\.presentationMode) private var presentationMode

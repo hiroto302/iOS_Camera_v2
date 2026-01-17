@@ -10,6 +10,9 @@
 		A4127E8E2F18B82600644BFE /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = A4127E8D2F18B82600644BFE /* README.md */; };
 		A4127E912F18BD0300644BFE /* Documentation.docciOS_Camera.md in Resources */ = {isa = PBXBuildFile; fileRef = A4127E902F18BD0300644BFE /* Documentation.docciOS_Camera.md */; };
 		A4127E932F18BD1800644BFE /* DOCC_GUIDE.md in Resources */ = {isa = PBXBuildFile; fileRef = A4127E922F18BD1800644BFE /* DOCC_GUIDE.md */; };
+		A4E49FF52F1A446C002DA45C /* OutputPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4FFD0F02F1A3535004BBA16 /* OutputPhotoView.swift */; };
+		A4E49FF62F1A446C002DA45C /* MatteImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4FFD0EE2F1A34ED004BBA16 /* MatteImageProcessor.swift */; };
+		A4E49FF72F1A446C002DA45C /* CapturedPhotoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4FFD0EF2F1A3510004BBA16 /* CapturedPhotoData.swift */; };
 		A75318BE2BAB0920000DCB20 /* CountDownTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75318BD2BAB0920000DCB20 /* CountDownTimer.swift */; };
 		A75318C12BAB331A000DCB20 /* MonochromeImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75318C02BAB331A000DCB20 /* MonochromeImage.swift */; };
 		A75318C32BAB3A3C000DCB20 /* CameraAppDocumentsDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A75318C22BAB3A3C000DCB20 /* CameraAppDocumentsDirectory.swift */; };
@@ -20,7 +23,7 @@
 		A7EDCBBB2BA5BBB1000942FD /* CameraService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EDCBBA2BA5BBB1000942FD /* CameraService.swift */; };
 		A7EDCBBE2BA5C269000942FD /* CameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EDCBBD2BA5C269000942FD /* CameraView.swift */; };
 		A7EDCBC02BA5C664000942FD /* CustomCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EDCBBF2BA5C664000942FD /* CustomCameraView.swift */; };
-		A7EDCBC22BA5C903000942FD /*  OutputPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EDCBC12BA5C903000942FD /*  OutputPhotoView.swift */; };
+		A7EDCBC22BA5C903000942FD /* MonochromeOutputPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7EDCBC12BA5C903000942FD /* MonochromeOutputPhotoView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +32,9 @@
 		A4127E902F18BD0300644BFE /* Documentation.docciOS_Camera.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Documentation.docciOS_Camera.md; sourceTree = "<group>"; };
 		A4127E922F18BD1800644BFE /* DOCC_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = DOCC_GUIDE.md; sourceTree = "<group>"; };
 		A451D2C32F1A1CCE003BE441 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
+		A4FFD0EE2F1A34ED004BBA16 /* MatteImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatteImageProcessor.swift; sourceTree = "<group>"; };
+		A4FFD0EF2F1A3510004BBA16 /* CapturedPhotoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedPhotoData.swift; sourceTree = "<group>"; };
+		A4FFD0F02F1A3535004BBA16 /* OutputPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputPhotoView.swift; sourceTree = "<group>"; };
 		A75318BD2BAB0920000DCB20 /* CountDownTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountDownTimer.swift; sourceTree = "<group>"; };
 		A75318C02BAB331A000DCB20 /* MonochromeImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonochromeImage.swift; sourceTree = "<group>"; };
 		A75318C22BAB3A3C000DCB20 /* CameraAppDocumentsDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraAppDocumentsDirectory.swift; sourceTree = "<group>"; };
@@ -40,7 +46,7 @@
 		A7EDCBBA2BA5BBB1000942FD /* CameraService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraService.swift; sourceTree = "<group>"; };
 		A7EDCBBD2BA5C269000942FD /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
 		A7EDCBBF2BA5C664000942FD /* CustomCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomCameraView.swift; sourceTree = "<group>"; };
-		A7EDCBC12BA5C903000942FD /*  OutputPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = " OutputPhotoView.swift"; sourceTree = "<group>"; };
+		A7EDCBC12BA5C903000942FD /* MonochromeOutputPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonochromeOutputPhotoView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -71,6 +77,9 @@
 				A7EDCBAA2BA5B93E000942FD /* Products */,
 				A4127E8F2F18B9EB00644BFE /* ARCHITECTURE.md */,
 				A451D2C32F1A1CCE003BE441 /* TODO.md */,
+				A4FFD0EE2F1A34ED004BBA16 /* MatteImageProcessor.swift */,
+				A4FFD0EF2F1A3510004BBA16 /* CapturedPhotoData.swift */,
+				A4FFD0F02F1A3535004BBA16 /* OutputPhotoView.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -92,7 +101,7 @@
 				A7EDCBBA2BA5BBB1000942FD /* CameraService.swift */,
 				A7EDCBBD2BA5C269000942FD /* CameraView.swift */,
 				A7EDCBBF2BA5C664000942FD /* CustomCameraView.swift */,
-				A7EDCBC12BA5C903000942FD /*  OutputPhotoView.swift */,
+				A7EDCBC12BA5C903000942FD /* MonochromeOutputPhotoView.swift */,
 				A75318BF2BAB167D000DCB20 /* Model */,
 				A4127E8D2F18B82600644BFE /* README.md */,
 				A4127E902F18BD0300644BFE /* Documentation.docciOS_Camera.md */,
@@ -188,9 +197,12 @@
 				A7EDCBAD2BA5B93E000942FD /* iOS_CameraApp.swift in Sources */,
 				A7EDCBC02BA5C664000942FD /* CustomCameraView.swift in Sources */,
 				A75318C32BAB3A3C000DCB20 /* CameraAppDocumentsDirectory.swift in Sources */,
+				A4E49FF52F1A446C002DA45C /* OutputPhotoView.swift in Sources */,
+				A4E49FF62F1A446C002DA45C /* MatteImageProcessor.swift in Sources */,
+				A4E49FF72F1A446C002DA45C /* CapturedPhotoData.swift in Sources */,
 				A7EDCBBB2BA5BBB1000942FD /* CameraService.swift in Sources */,
 				A7EDCBBE2BA5C269000942FD /* CameraView.swift in Sources */,
-				A7EDCBC22BA5C903000942FD /*  OutputPhotoView.swift in Sources */,
+				A7EDCBC22BA5C903000942FD /* MonochromeOutputPhotoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

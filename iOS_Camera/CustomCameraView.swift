@@ -1,6 +1,10 @@
 import SwiftUI
 import AVFoundation
+import CoreImage
+import UIKit
 
+
+// MARK: - CustomCameraView
 /// カスタムカメラUIのメインビュー
 ///
 /// CameraView をカスタマイズし、カメラ設定ボタン、シャッターボタン、カウントダウン表示などの
@@ -50,6 +54,11 @@ struct CustomCameraView: View {
     /// 撮影成功時に `UIImage` が格納されます。
     @State var capturedImage: UIImage?
     
+    /// 撮影された写真データ（Phase 3 対応）
+    ///
+    /// 元画像と Portrait Effects Matte データを保持します。
+    @State var capturedPhotoData: CapturedPhotoData?
+    
     /// 出力画面（OutputPhotoView）を表示するかどうか
     ///
     /// `true` のときに撮影後の画像確認画面が表示されます。
@@ -80,15 +89,30 @@ struct CustomCameraView: View {
                     // 撮影した写真からデータを取得し、UIImageに変換
                     if let data = photo.fileDataRepresentation() {
                         capturedImage = UIImage(data: data)
-
-                        // Portrait Effects Matte 対応
+                        
+                        // Portrait Effects Matte の処理
+                        var matteData: Data? = nil
+                        
                         if let portraitMatte = photo.portraitEffectsMatte {
                             print("🎨 Portrait Effects Matte detected in CustomCameraView")
-                            // Phase 3 で Matte データをプレビュー表示する際に利用
-                            // 現時点では、Matte が取得できたことを確認
+                            
+                            // Matte を Data 形式に変換
+                            matteData = MatteImageProcessor.convertMatteToData(portraitMatte)
+                            
+                            if matteData != nil {
+                                print("   ✅ Matte successfully converted to Data")
+                            } else {
+                                print("   ❌ Failed to convert Matte to Data")
+                            }
                         } else {
                             print("ℹ️  No Portrait Effects Matte in this photo")
                         }
+                        
+                        // CapturedPhotoData を作成
+                        capturedPhotoData = CapturedPhotoData(
+                            imageData: data,
+                            matteData: matteData
+                        )
 
                         // 撮影成功後 OutputPhotoView へ遷移
                         isOutputPhotoViewPresented.toggle()
@@ -142,9 +166,9 @@ struct CustomCameraView: View {
             }
         }
         // OutputPhotoView へ遷移
-        .sheet(isPresented: $isOutputPhotoViewPresented, content: {
-            OutputPhotoView(capturedImage: $capturedImage)
-        })
+        .sheet(isPresented: $isOutputPhotoViewPresented) {
+            OutputPhotoView(photoData: capturedPhotoData, capturedImage: $capturedImage)
+        }
     }
 }
 
@@ -321,6 +345,8 @@ struct ShutterButton: View {
         }
     }
 }
+
+
 
 
 #Preview {
