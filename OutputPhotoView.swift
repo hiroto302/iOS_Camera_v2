@@ -49,6 +49,16 @@ struct OutputPhotoView: View {
     /// `true` のときに Matte プレビューが表示されます。
     @State private var showingMatte = false
     
+    /// 背景を緑色に変更した合成画像を表示するかどうか
+    ///
+    /// `true` のときに背景が緑色に置き換えられた画像が表示されます。
+    @State private var showingGreenBackground = false
+    
+    /// 背景が緑色に置き換えられた合成画像
+    ///
+    /// Portrait Effects Matte を使用して生成された画像を保持します。
+    @State private var greenBackgroundImage: UIImage?
+    
     /// 保存完了メッセージを表示するかどうか
     @State private var showingSaveMessage = false
     
@@ -88,7 +98,14 @@ struct OutputPhotoView: View {
                 
                 VStack(spacing: 20) {
                     // 画像プレビュー
-                    if showingMatte, let photoData = photoData, let matteData = photoData.matteData,
+                    if showingGreenBackground, let greenImage = greenBackgroundImage {
+                        // 背景が緑色に置き換えられた画像を表示
+                        Image(uiImage: greenImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding()
+                    } else if showingMatte, let photoData = photoData, let matteData = photoData.matteData,
                        let matteImage = UIImage(data: matteData) {
                         // Matte プレビュー表示
                         Image(uiImage: matteImage)
@@ -124,6 +141,30 @@ struct OutputPhotoView: View {
                         .padding(.vertical, 10)
                         .background(Color.gray.opacity(0.3))
                         .cornerRadius(15)
+                        .onChange(of: showingMatte) { newValue in
+                            // Matte 表示に切り替えたら、緑背景表示をオフにする
+                            if newValue {
+                                showingGreenBackground = false
+                            }
+                        }
+                        
+                        // 背景を緑色に変更するボタン
+                        Button(action: {
+                            applyGreenBackground()
+                        }) {
+                            HStack {
+                                Image(systemName: showingGreenBackground ? "checkmark.circle.fill" : "paintpalette.fill")
+                                    .font(.title2)
+                                Text(showingGreenBackground ? "緑色の背景を表示中" : "背景を緑色に変更")
+                                    .font(.headline)
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 40)
+                            .padding(.vertical, 15)
+                            .background(showingGreenBackground ? Color.green.opacity(0.7) : Color.green.opacity(0.5))
+                            .cornerRadius(15)
+                        }
+                        .disabled(greenBackgroundImage == nil && !canGenerateGreenBackground())
                     }
                     
                     // ボタン群
@@ -196,6 +237,68 @@ struct OutputPhotoView: View {
     }
     
     // MARK: - Methods
+    
+    /// 背景を緑色に変更できるかチェック
+    ///
+    /// Matte データと元画像が両方揃っている場合に `true` を返します。
+    ///
+    /// - Returns: 緑背景の生成が可能な場合は `true`
+    private func canGenerateGreenBackground() -> Bool {
+        guard let photoData = photoData,
+              photoData.hasMatteData,
+              capturedImage != nil else {
+            return false
+        }
+        return true
+    }
+    
+    /// 背景を緑色に変更した画像を生成・表示
+    ///
+    /// Portrait Effects Matte を使用して、人物以外の背景を緑色に置き換えます。
+    ///
+    /// ## 処理フロー
+    ///
+    /// 1. Matte データと元画像の存在確認
+    /// 2. `MatteImageProcessor.compositeImageWithMatte` を使用して合成
+    /// 3. 結果を `greenBackgroundImage` に保存
+    /// 4. 表示フラグを切り替え
+    ///
+    /// - Note: 緑色（.green）を背景色として使用します。
+    private func applyGreenBackground() {
+        // すでに生成済みの場合は表示を切り替えるだけ
+        if let _ = greenBackgroundImage {
+            showingGreenBackground.toggle()
+            if showingGreenBackground {
+                showingMatte = false
+            }
+            return
+        }
+        
+        // 必要なデータが揃っているか確認
+        guard let image = capturedImage,
+              let photoData = photoData,
+              let matte = photoData.matte else {
+            print("❌ Cannot generate green background: Missing image or matte data")
+            return
+        }
+        
+        print("🎨 Generating green background...")
+        
+        // 背景を緑色に置き換え
+        greenBackgroundImage = MatteImageProcessor.compositeImageWithMatte(
+            originalImage: image,
+            matte: matte,
+            backgroundColor: .green
+        )
+        
+        if greenBackgroundImage != nil {
+            showingGreenBackground = true
+            showingMatte = false
+            print("✅ Green background successfully generated!")
+        } else {
+            print("❌ Failed to generate green background image")
+        }
+    }
     
     /// 写真をフォトライブラリに保存
     ///

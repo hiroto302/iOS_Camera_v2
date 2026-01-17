@@ -1,4 +1,5 @@
 import Foundation
+import AVFoundation
 
 /// 撮影した写真データを保持する構造体
 ///
@@ -16,7 +17,8 @@ import Foundation
 /// ```swift
 /// let photoData = CapturedPhotoData(
 ///     imageData: originalImageData,
-///     matteData: matteImageData
+///     matteData: matteImageData,
+///     matte: portraitEffectsMatte
 /// )
 ///
 /// if photoData.hasMatteData {
@@ -42,11 +44,19 @@ struct CapturedPhotoData {
     /// - Note: デバイスが非対応の場合や、Matte が取得できなかった場合は `nil` になります。
     let matteData: Data?
     
+    /// AVPortraitEffectsMatte オブジェクト（オプション）
+    ///
+    /// Portrait Effects Matte の元のオブジェクトを保持します。
+    /// これにより、背景合成などの高度な処理が可能になります。
+    ///
+    /// - Note: Phase 3.5 で追加。背景置き換え機能に必要です。
+    let matte: AVPortraitEffectsMatte?
+    
     // MARK: - Computed Properties
     
     /// Matte データが利用可能かどうか
     ///
-    /// `matteData` が `nil` でない場合に `true` を返します。
+    /// `matte` が `nil` でない場合に `true` を返します。
     ///
     /// ## 使用例
     ///
@@ -58,6 +68,6 @@ struct CapturedPhotoData {
     ///
     /// - Returns: Matte データが存在する場合は `true`、それ以外は `false`
     var hasMatteData: Bool {
-        return matteData != nil
+        return matte != nil
     }
 }

@@ -92,12 +92,16 @@ struct CustomCameraView: View {
                         
                         // Portrait Effects Matte の処理
                         var matteData: Data? = nil
+                        var portraitMatte: AVPortraitEffectsMatte? = nil
                         
-                        if let portraitMatte = photo.portraitEffectsMatte {
+                        if let matte = photo.portraitEffectsMatte {
                             print("🎨 Portrait Effects Matte detected in CustomCameraView")
                             
-                            // Matte を Data 形式に変換
-                            matteData = MatteImageProcessor.convertMatteToData(portraitMatte)
+                            // AVPortraitEffectsMatte を保持
+                            portraitMatte = matte
+                            
+                            // Matte を Data 形式にも変換（プレビュー表示用）
+                            matteData = MatteImageProcessor.convertMatteToData(matte)
                             
                             if matteData != nil {
                                 print("   ✅ Matte successfully converted to Data")
@@ -108,10 +112,11 @@ struct CustomCameraView: View {
                             print("ℹ️  No Portrait Effects Matte in this photo")
                         }
                         
-                        // CapturedPhotoData を作成
+                        // CapturedPhotoData を作成（AVPortraitEffectsMatte を含む）
                         capturedPhotoData = CapturedPhotoData(
                             imageData: data,
-                            matteData: matteData
+                            matteData: matteData,
+                            matte: portraitMatte
                         )
 
                         // 撮影成功後 OutputPhotoView へ遷移

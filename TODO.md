@@ -364,6 +364,14 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 - [x] Task 3.3: `OutputPhotoView.swift` の拡張
 - [x] Task 3.4: `CustomCameraView.swift` の更新
 
+### Phase 3.5: Matte データを扱う
+- [x] Task 3.5.1: 撮影画像の背景を Matte で置き換える機能の実装(背景を緑色にする)
+  - [x] `CapturedPhotoData` に `AVPortraitEffectsMatte` プロパティを追加
+  - [x] `CustomCameraView` で Matte オブジェクトを保持するように変更
+  - [x] `OutputPhotoView` に緑色背景変更ボタンを追加
+  - [x] `applyGreenBackground()` メソッドの実装
+
+
 ### Phase 4: デバッグ・検証
 - [x] Task 4.1: ログ出力の追加
 - [ ] Task 4.2: エラーハンドリングの強化
