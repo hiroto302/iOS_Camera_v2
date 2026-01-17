@@ -200,8 +200,8 @@ struct CustomCameraView: View {
                 ShutterButton(countDownTimer: countDownTimer, cameraService: cameraService, flashMode: $flashMode)
             }
         }
-        // OutputPhotoView へ遷移
-        .sheet(isPresented: $isOutputPhotoViewPresented) {
+        // OutputPhotoView へ遷移（フルスクリーン表示）
+        .fullScreenCover(isPresented: $isOutputPhotoViewPresented) {
             OutputPhotoView(photoData: capturedPhotoData, capturedImage: $capturedImage)
         }
     }

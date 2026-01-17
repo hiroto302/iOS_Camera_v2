@@ -136,219 +136,202 @@ struct OutputPhotoView: View {
                 // 背景色
                 Color.black.ignoresSafeArea()
                 
-                VStack(spacing: 20) {
-                    // 画像プレビュー
-                    if showingWhitenedTeeth, let whitenedImage = whitenedTeethImage {
-                        // 歯がホワイトニングされた画像を表示
-                        Image(uiImage: whitenedImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else if showingBrightenedSkin, let brightenedImage = brightenedSkinImage {
-                        // 肌が明るくなった画像を表示
-                        Image(uiImage: brightenedImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else if showingColoredHair, let hairImage = coloredHairImage {
-                        // 髪の色が変更された画像を表示
-                        Image(uiImage: hairImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else if showingMonochromeSubject, let monoImage = monochromeSubjectImage {
-                        // 人物がモノクロになった画像を表示
-                        Image(uiImage: monoImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else if showingGreenBackground, let greenImage = greenBackgroundImage {
-                        // 背景が緑色に置き換えられた画像を表示
-                        Image(uiImage: greenImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else if showingMatte, let photoData = photoData, let matteData = photoData.matteData,
-                       let matteImage = UIImage(data: matteData) {
-                        // Matte プレビュー表示
-                        Image(uiImage: matteImage)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else if let image = capturedImage {
-                        // 通常の画像表示
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding()
-                    } else {
-                        Text("画像がありません")
-                            .foregroundColor(.white)
+                HStack(spacing: 0) {
+                    // 左側：画像プレビュー領域（拡大）
+                    ZStack {
+                        if showingWhitenedTeeth, let whitenedImage = whitenedTeethImage {
+                            // 歯がホワイトニングされた画像を表示
+                            Image(uiImage: whitenedImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if showingBrightenedSkin, let brightenedImage = brightenedSkinImage {
+                            // 肌が明るくなった画像を表示
+                            Image(uiImage: brightenedImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if showingColoredHair, let hairImage = coloredHairImage {
+                            // 髪の色が変更された画像を表示
+                            Image(uiImage: hairImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if showingMonochromeSubject, let monoImage = monochromeSubjectImage {
+                            // 人物がモノクロになった画像を表示
+                            Image(uiImage: monoImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if showingGreenBackground, let greenImage = greenBackgroundImage {
+                            // 背景が緑色に置き換えられた画像を表示
+                            Image(uiImage: greenImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if showingMatte, let photoData = photoData, let matteData = photoData.matteData,
+                           let matteImage = UIImage(data: matteData) {
+                            // Matte プレビュー表示
+                            Image(uiImage: matteImage)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if let image = capturedImage {
+                            // 通常の画像表示
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            Text("画像がありません")
+                                .foregroundColor(.white)
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding()
                     
-                    // Matte 切り替えトグル（Matte がある場合のみ）
-                    if let photoData = photoData, photoData.hasMatteData {
-                        Toggle(isOn: $showingMatte) {
-                            HStack {
-                                Image(systemName: showingMatte ? "person.fill.viewfinder" : "photo.fill")
-                                    .font(.title2)
-                                Text(showingMatte ? "Portrait Effects Matte を表示中" : "元画像を表示中")
-                                    .font(.headline)
-                            }
+                    // 右側：コントロールパネル
+                    VStack(spacing: 12) {
+                        Text("Effects")
+                            .font(.title2)
+                            .fontWeight(.bold)
                             .foregroundColor(.white)
-                        }
-                        .toggleStyle(SwitchToggleStyle(tint: .blue))
-                        .padding(.horizontal, 40)
-                        .padding(.vertical, 10)
-                        .background(Color.gray.opacity(0.3))
-                        .cornerRadius(15)
-                        .onChange(of: showingMatte) { newValue in
-                            // Matte 表示に切り替えたら、他のエフェクト表示をオフにする
-                            if newValue {
-                                resetAllEffectsExcept(.matte)
+                            .padding(.top, 20)
+                        
+                        ScrollView {
+                            VStack(spacing: 12) {
+                                // Matte 切り替えトグル（Matte がある場合のみ）
+                                if let photoData = photoData, photoData.hasMatteData {
+                                    Toggle(isOn: $showingMatte) {
+                                        HStack {
+                                            Image(systemName: showingMatte ? "person.fill.viewfinder" : "photo.fill")
+                                                .font(.title3)
+                                            Text(showingMatte ? "Matte ON" : "Matte OFF")
+                                                .font(.subheadline)
+                                        }
+                                        .foregroundColor(.white)
+                                    }
+                                    .toggleStyle(SwitchToggleStyle(tint: .blue))
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 10)
+                                    .background(Color.gray.opacity(0.3))
+                                    .cornerRadius(12)
+                                    .onChange(of: showingMatte) { newValue in
+                                        if newValue {
+                                            resetAllEffectsExcept(.matte)
+                                        }
+                                    }
+                                    
+                                    Divider()
+                                        .background(Color.white.opacity(0.3))
+                                        .padding(.vertical, 4)
+                                    
+                                    // 背景を緑色に変更するボタン
+                                    EffectButton(
+                                        isActive: showingGreenBackground,
+                                        icon: showingGreenBackground ? "checkmark.circle.fill" : "paintpalette.fill",
+                                        title: "Green BG",
+                                        color: .green,
+                                        action: applyGreenBackground,
+                                        isDisabled: greenBackgroundImage == nil && !canGenerateGreenBackground()
+                                    )
+                                    
+                                    // 人物をモノクロに変更するボタン
+                                    EffectButton(
+                                        isActive: showingMonochromeSubject,
+                                        icon: showingMonochromeSubject ? "checkmark.circle.fill" : "person.fill",
+                                        title: "Monochrome",
+                                        color: .gray,
+                                        action: applyMonochromeToSubject,
+                                        isDisabled: monochromeSubjectImage == nil && !canGenerateMonochromeSubject()
+                                    )
+                                    
+                                    // 髪の色変更ボタン（髪のマットがある場合のみ）
+                                    if photoData.hasHairMatte {
+                                        EffectButton(
+                                            isActive: showingColoredHair,
+                                            icon: showingColoredHair ? "checkmark.circle.fill" : "sparkles",
+                                            title: "Hair Color",
+                                            color: .pink,
+                                            action: changeHairColor,
+                                            isDisabled: coloredHairImage == nil && !canGenerateColoredHair()
+                                        )
+                                    }
+                                    
+                                    // 肌を明るくするボタン（肌のマットがある場合のみ）
+                                    if photoData.hasSkinMatte {
+                                        EffectButton(
+                                            isActive: showingBrightenedSkin,
+                                            icon: showingBrightenedSkin ? "checkmark.circle.fill" : "sun.max.fill",
+                                            title: "Brighten Skin",
+                                            color: .orange,
+                                            action: brightenSkin,
+                                            isDisabled: brightenedSkinImage == nil && !canGenerateBrightenedSkin()
+                                        )
+                                    }
+                                    
+                                    // 歯をホワイトニングするボタン（歯のマットがある場合のみ）
+                                    if photoData.hasTeethMatte {
+                                        EffectButton(
+                                            isActive: showingWhitenedTeeth,
+                                            icon: showingWhitenedTeeth ? "checkmark.circle.fill" : "mouth.fill",
+                                            title: "Whiten Teeth",
+                                            color: .cyan,
+                                            action: whitenTeeth,
+                                            isDisabled: whitenedTeethImage == nil && !canGenerateWhitenedTeeth()
+                                        )
+                                    }
+                                }
                             }
+                            .padding(.horizontal, 8)
                         }
                         
-                        // 背景を緑色に変更するボタン
-                        Button(action: {
-                            applyGreenBackground()
-                        }) {
-                            HStack {
-                                Image(systemName: showingGreenBackground ? "checkmark.circle.fill" : "paintpalette.fill")
-                                    .font(.title2)
-                                Text(showingGreenBackground ? "緑色の背景を表示中" : "背景を緑色に変更")
-                                    .font(.headline)
-                            }
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 40)
-                            .padding(.vertical, 15)
-                            .background(showingGreenBackground ? Color.green.opacity(0.7) : Color.green.opacity(0.5))
-                            .cornerRadius(15)
-                        }
-                        .disabled(greenBackgroundImage == nil && !canGenerateGreenBackground())
+                        Spacer()
                         
-                        // 人物をモノクロに変更するボタン
-                        Button(action: {
-                            applyMonochromeToSubject()
-                        }) {
-                            HStack {
-                                Image(systemName: showingMonochromeSubject ? "checkmark.circle.fill" : "person.fill")
-                                    .font(.title2)
-                                Text(showingMonochromeSubject ? "モノクロ人物を表示中" : "人物をモノクロに変更")
-                                    .font(.headline)
-                            }
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 40)
-                            .padding(.vertical, 15)
-                            .background(showingMonochromeSubject ? Color.gray.opacity(0.9) : Color.gray.opacity(0.5))
-                            .cornerRadius(15)
-                        }
-                        .disabled(monochromeSubjectImage == nil && !canGenerateMonochromeSubject())
+                        Divider()
+                            .background(Color.white.opacity(0.3))
                         
-                        // Semantic Segmentation Matte エフェクト（Phase 3.7）
-                        // 髪の色変更ボタン（髪のマットがある場合のみ）
-                        if photoData.hasHairMatte {
+                        // ボタン群
+                        VStack(spacing: 12) {
+                            // Save Photo ボタン
                             Button(action: {
-                                changeHairColor()
+                                savePhoto()
                             }) {
                                 HStack {
-                                    Image(systemName: showingColoredHair ? "checkmark.circle.fill" : "sparkles")
-                                        .font(.title2)
-                                    Text(showingColoredHair ? "カラー髪を表示中" : "髪の色を変更")
+                                    Image(systemName: "square.and.arrow.down")
+                                        .font(.title3)
+                                    Text("Save Photo")
                                         .font(.headline)
                                 }
                                 .foregroundColor(.white)
-                                .padding(.horizontal, 40)
-                                .padding(.vertical, 15)
-                                .background(showingColoredHair ? Color.pink.opacity(0.9) : Color.pink.opacity(0.5))
-                                .cornerRadius(15)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.blue)
+                                .cornerRadius(10)
                             }
-                            .disabled(coloredHairImage == nil && !canGenerateColoredHair())
-                        }
-                        
-                        // 肌を明るくするボタン（肌のマットがある場合のみ）
-                        if photoData.hasSkinMatte {
+                            
+                            // Retake ボタン
                             Button(action: {
-                                brightenSkin()
+                                dismiss()
                             }) {
                                 HStack {
-                                    Image(systemName: showingBrightenedSkin ? "checkmark.circle.fill" : "sun.max.fill")
-                                        .font(.title2)
-                                    Text(showingBrightenedSkin ? "美肌を表示中" : "肌を明るくする")
+                                    Image(systemName: "arrow.clockwise")
+                                        .font(.title3)
+                                    Text("Retake")
                                         .font(.headline)
                                 }
                                 .foregroundColor(.white)
-                                .padding(.horizontal, 40)
-                                .padding(.vertical, 15)
-                                .background(showingBrightenedSkin ? Color.orange.opacity(0.9) : Color.orange.opacity(0.5))
-                                .cornerRadius(15)
+                                .frame(maxWidth: .infinity)
+                                .padding()
+                                .background(Color.gray.opacity(0.5))
+                                .cornerRadius(10)
                             }
-                            .disabled(brightenedSkinImage == nil && !canGenerateBrightenedSkin())
                         }
-                        
-                        // 歯をホワイトニングするボタン（歯のマットがある場合のみ）
-                        if photoData.hasTeethMatte {
-                            Button(action: {
-                                whitenTeeth()
-                            }) {
-                                HStack {
-                                    Image(systemName: showingWhitenedTeeth ? "checkmark.circle.fill" : "mouth.fill")
-                                        .font(.title2)
-                                    Text(showingWhitenedTeeth ? "ホワイトニングを表示中" : "歯をホワイトニング")
-                                        .font(.headline)
-                                }
-                                .foregroundColor(.white)
-                                .padding(.horizontal, 40)
-                                .padding(.vertical, 15)
-                                .background(showingWhitenedTeeth ? Color.cyan.opacity(0.9) : Color.cyan.opacity(0.5))
-                                .cornerRadius(15)
-                            }
-                            .disabled(whitenedTeethImage == nil && !canGenerateWhitenedTeeth())
-                        }
+                        .padding(.horizontal, 8)
+                        .padding(.bottom, 20)
                     }
-                    
-                    // ボタン群
-                    HStack(spacing: 30) {
-                        // Retake ボタン
-                        Button(action: {
-                            dismiss()
-                        }) {
-                            VStack {
-                                Image(systemName: "arrow.clockwise")
-                                    .font(.system(size: 30))
-                                Text("Retake")
-                                    .font(.headline)
-                            }
-                            .foregroundColor(.white)
-                            .padding()
-                            .background(Color.gray.opacity(0.3))
-                            .cornerRadius(10)
-                        }
-                        
-                        // Save Photo ボタン
-                        Button(action: {
-                            savePhoto()
-                        }) {
-                            VStack {
-                                Image(systemName: "square.and.arrow.down")
-                                    .font(.system(size: 30))
-                                Text("Save Photo")
-                                    .font(.headline)
-                            }
-                            .foregroundColor(.white)
-                            .padding()
-                            .background(Color.blue)
-                            .cornerRadius(10)
-                        }
-                    }
-                    .padding(.bottom, 30)
+                    .frame(width: 280)
+                    .background(Color.black.opacity(0.8))
                 }
                 
                 // 保存完了メッセージ
@@ -381,6 +364,7 @@ struct OutputPhotoView: View {
             }
             .navigationBarHidden(true)
         }
+        .navigationViewStyle(StackNavigationViewStyle())
     }
     
     // MARK: - Methods
@@ -785,6 +769,39 @@ struct OutputPhotoView: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Helper Views
+
+/// エフェクトボタンのコンパクト版
+struct EffectButton: View {
+    let isActive: Bool
+    let icon: String
+    let title: String
+    let color: Color
+    let action: () -> Void
+    let isDisabled: Bool
+    
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: icon)
+                    .font(.body)
+                    .frame(width: 20)
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                Spacer()
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(isActive ? color.opacity(0.9) : color.opacity(0.5))
+            .cornerRadius(10)
+        }
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.5 : 1.0)
     }
 }
 
