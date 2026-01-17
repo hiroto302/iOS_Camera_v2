@@ -364,13 +364,28 @@ print("🖼️ Matte Dimensions: \(CVPixelBufferGetWidth(matte.mattingImage)) x 
 - [x] Task 3.3: `OutputPhotoView.swift` の拡張
 - [x] Task 3.4: `CustomCameraView.swift` の更新
 
-### Phase 3.5: Matte データを扱う
-- [x] Task 3.5.1: 撮影画像の背景を Matte で置き換える機能の実装(背景を緑色にする)
+### Phase 3.5: Matte データで背景を変更する
+- [x] Task 3.5.1: 背景を緑色にする
   - [x] `CapturedPhotoData` に `AVPortraitEffectsMatte` プロパティを追加
   - [x] `CustomCameraView` で Matte オブジェクトを保持するように変更
   - [x] `OutputPhotoView` に緑色背景変更ボタンを追加
   - [x] `applyGreenBackground()` メソッドの実装
+  
+### Phase 3.6: Matte データで人物を変更する
+    - [x] Task 3.6.1: 人物のモノクロ化（シンプル）
+      - [x] `MatteImageProcessor.applyMonochromeToSubject()` メソッドの実装
+      - [x] `OutputPhotoView` にモノクロ化ボタンを追加
+      - [x] `applyMonochromeToSubject()` UI処理メソッドの実装
+<!--    - [ ] Task 3.6.2: 人物のセピア調変換-->
+<!--    - [ ] Task 3.6.3: 人物の彩度調整（スライダー付き）-->
 
+### Phase 3.7
+    - [ ] Task 3.7.1: Semantic Segmentation Matte の取得（肌・髪・歯）
+    - [ ] Task 3.7.2: 髪の色を変更する機能
+<!--    - [ ] Task 3.7.2: 美肌効果（基本版）-->
+<!--    - [ ] Task 3.7.3: 美肌効果（高度版：明るさ+スムージング）-->
+<!--    - [ ] Task 3.7.4: 歯のホワイトニング-->
+<!--    - [ ] Task 3.7.5: エフェクト選択UI（タブまたはピッカー）-->
 
 ### Phase 4: デバッグ・検証
 - [x] Task 4.1: ログ出力の追加

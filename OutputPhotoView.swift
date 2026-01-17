@@ -59,6 +59,16 @@ struct OutputPhotoView: View {
     /// Portrait Effects Matte を使用して生成された画像を保持します。
     @State private var greenBackgroundImage: UIImage?
     
+    /// 人物がモノクロになった合成画像
+    ///
+    /// Portrait Effects Matte を使用して、人物部分だけをモノクロにした画像を保持します。
+    @State private var monochromeSubjectImage: UIImage?
+    
+    /// モノクロ人物画像を表示するかどうか
+    ///
+    /// `true` のときに人物がモノクロになった画像が表示されます。
+    @State private var showingMonochromeSubject = false
+    
     /// 保存完了メッセージを表示するかどうか
     @State private var showingSaveMessage = false
     
@@ -98,7 +108,14 @@ struct OutputPhotoView: View {
                 
                 VStack(spacing: 20) {
                     // 画像プレビュー
-                    if showingGreenBackground, let greenImage = greenBackgroundImage {
+                    if showingMonochromeSubject, let monoImage = monochromeSubjectImage {
+                        // 人物がモノクロになった画像を表示
+                        Image(uiImage: monoImage)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding()
+                    } else if showingGreenBackground, let greenImage = greenBackgroundImage {
                         // 背景が緑色に置き換えられた画像を表示
                         Image(uiImage: greenImage)
                             .resizable()
@@ -142,9 +159,10 @@ struct OutputPhotoView: View {
                         .background(Color.gray.opacity(0.3))
                         .cornerRadius(15)
                         .onChange(of: showingMatte) { newValue in
-                            // Matte 表示に切り替えたら、緑背景表示をオフにする
+                            // Matte 表示に切り替えたら、他のエフェクト表示をオフにする
                             if newValue {
                                 showingGreenBackground = false
+                                showingMonochromeSubject = false
                             }
                         }
                         
@@ -165,6 +183,24 @@ struct OutputPhotoView: View {
                             .cornerRadius(15)
                         }
                         .disabled(greenBackgroundImage == nil && !canGenerateGreenBackground())
+                        
+                        // 人物をモノクロに変更するボタン
+                        Button(action: {
+                            applyMonochromeToSubject()
+                        }) {
+                            HStack {
+                                Image(systemName: showingMonochromeSubject ? "checkmark.circle.fill" : "person.fill")
+                                    .font(.title2)
+                                Text(showingMonochromeSubject ? "モノクロ人物を表示中" : "人物をモノクロに変更")
+                                    .font(.headline)
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 40)
+                            .padding(.vertical, 15)
+                            .background(showingMonochromeSubject ? Color.gray.opacity(0.9) : Color.gray.opacity(0.5))
+                            .cornerRadius(15)
+                        }
+                        .disabled(monochromeSubjectImage == nil && !canGenerateMonochromeSubject())
                     }
                     
                     // ボタン群
@@ -270,6 +306,7 @@ struct OutputPhotoView: View {
             showingGreenBackground.toggle()
             if showingGreenBackground {
                 showingMatte = false
+                showingMonochromeSubject = false
             }
             return
         }
@@ -294,9 +331,74 @@ struct OutputPhotoView: View {
         if greenBackgroundImage != nil {
             showingGreenBackground = true
             showingMatte = false
+            showingMonochromeSubject = false
             print("✅ Green background successfully generated!")
         } else {
             print("❌ Failed to generate green background image")
+        }
+    }
+    
+    /// モノクロ人物画像を生成できるかチェック
+    ///
+    /// Matte データと元画像が両方揃っている場合に `true` を返します。
+    ///
+    /// - Returns: モノクロ人物画像の生成が可能な場合は `true`
+    private func canGenerateMonochromeSubject() -> Bool {
+        guard let photoData = photoData,
+              photoData.hasMatteData,
+              capturedImage != nil else {
+            return false
+        }
+        return true
+    }
+    
+    /// 人物をモノクロにした画像を生成・表示
+    ///
+    /// Portrait Effects Matte を使用して、人物部分だけをモノクロに変換します。
+    /// 背景はカラーのまま残ります。
+    ///
+    /// ## 処理フロー
+    ///
+    /// 1. Matte データと元画像の存在確認
+    /// 2. `MatteImageProcessor.applyMonochromeToSubject` を使用して人物をモノクロ化
+    /// 3. 結果を `monochromeSubjectImage` に保存
+    /// 4. 表示フラグを切り替え
+    ///
+    /// - Note: 人物部分（Matteの白い部分）だけがモノクロになります。
+    private func applyMonochromeToSubject() {
+        // すでに生成済みの場合は表示を切り替えるだけ
+        if let _ = monochromeSubjectImage {
+            showingMonochromeSubject.toggle()
+            if showingMonochromeSubject {
+                showingMatte = false
+                showingGreenBackground = false
+            }
+            return
+        }
+        
+        // 必要なデータが揃っているか確認
+        guard let image = capturedImage,
+              let photoData = photoData,
+              let matte = photoData.matte else {
+            print("❌ Cannot generate monochrome subject: Missing image or matte data")
+            return
+        }
+        
+        print("🎨 Generating monochrome subject image...")
+        
+        // 人物をモノクロに変換
+        monochromeSubjectImage = MatteImageProcessor.applyMonochromeToSubject(
+            originalImage: image,
+            matte: matte
+        )
+        
+        if monochromeSubjectImage != nil {
+            showingMonochromeSubject = true
+            showingMatte = false
+            showingGreenBackground = false
+            print("✅ Monochrome subject image successfully generated!")
+        } else {
+            print("❌ Failed to generate monochrome subject image")
         }
     }
     

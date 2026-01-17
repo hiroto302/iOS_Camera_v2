@@ -163,6 +163,82 @@ class MatteImageProcessor {
         return UIImage(cgImage: cgImage)
     }
     
+    // MARK: - 人物エフェクト
+    
+    /// 人物のみをモノクロにする
+    ///
+    /// Portrait Effects Matte を使用して、人物部分だけをモノクロに変換します。
+    /// 背景はカラーのまま残ります。
+    ///
+    /// - Parameters:
+    ///   - originalImage: 元の写真
+    ///   - matte: Portrait Effects Matte
+    /// - Returns: 人物がモノクロになった画像、失敗時は `nil`
+    ///
+    /// ## 動作の仕組み
+    ///
+    /// 1. 元画像全体をモノクロに変換
+    /// 2. Matte マスクを使って人物部分だけモノクロを適用
+    /// 3. 背景はカラーの元画像を保持
+    ///
+    /// ## 使用例
+    ///
+    /// ```swift
+    /// let monoImage = MatteImageProcessor.applyMonochromeToSubject(
+    ///     originalImage: photo,
+    ///     matte: portraitMatte
+    /// )
+    /// ```
+    ///
+    /// - Note: `CIPhotoEffectMono` フィルターを使用してモノクロ変換を行います。
+    static func applyMonochromeToSubject(
+        originalImage: UIImage,
+        matte: AVPortraitEffectsMatte
+    ) -> UIImage? {
+        guard let originalCIImage = CIImage(image: originalImage) else {
+            print("❌ Failed to create CIImage from original image")
+            return nil
+        }
+        
+        let matteCIImage = CIImage(cvPixelBuffer: matte.mattingImage)
+        
+        // Matte を元画像のサイズにリサイズ
+        let scaleX = originalCIImage.extent.width / matteCIImage.extent.width
+        let scaleY = originalCIImage.extent.height / matteCIImage.extent.height
+        let resizedMatte = matteCIImage.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+        
+        // モノクロフィルターを適用
+        guard let monoFilter = CIFilter(name: "CIPhotoEffectMono") else {
+            print("❌ CIPhotoEffectMono filter not available")
+            return nil
+        }
+        monoFilter.setValue(originalCIImage, forKey: kCIInputImageKey)
+        
+        guard let monoImage = monoFilter.outputImage else {
+            print("❌ Failed to generate monochrome image")
+            return nil
+        }
+        
+        // CIBlendWithMask を使用して合成
+        // 人物部分（白）にモノクロを適用、背景部分（黒）はカラーのまま
+        guard let blendFilter = CIFilter(name: "CIBlendWithMask") else {
+            print("❌ CIBlendWithMask filter not available")
+            return nil
+        }
+        
+        blendFilter.setValue(monoImage, forKey: kCIInputImageKey)          // モノクロ画像
+        blendFilter.setValue(originalCIImage, forKey: kCIInputBackgroundImageKey) // 元画像（カラー）
+        blendFilter.setValue(resizedMatte, forKey: kCIInputMaskImageKey)         // Matteマスク
+        
+        guard let outputImage = blendFilter.outputImage else {
+            print("❌ Failed to blend images")
+            return nil
+        }
+        
+        print("✅ Monochrome effect applied to subject")
+        return convertCIImageToUIImage(outputImage)
+    }
+    
     // MARK: - データ変換
     
     /// AVPortraitEffectsMatte を Data 形式に変換
